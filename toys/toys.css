@@ -274,6 +274,33 @@
     font-size: 16px;
 }
 
+.toy-visual-shot {
+    gap: 12px;
+    padding: 24px;
+}
+
+.toy-screenshot {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border: 1px solid #d5ddc9;
+    border-radius: 12px;
+    background: #fff;
+    object-fit: cover;
+    object-position: left top;
+}
+
+.toy-shot-caption {
+    margin: 0;
+    color: #526047;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    text-align: center;
+}
+
 .toys-endnote {
     margin: 28px 0 0;
     color: #737970;
@@ -364,6 +391,11 @@
 
     .toy-flow {
         max-width: 210px;
+    }
+
+    .toy-visual-shot {
+        flex-direction: column;
+        padding: 20px;
     }
 }
 
