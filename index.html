@@ -986,16 +986,17 @@
         function floatStars(now){
             flight=0;
             if(!motion()||expanded||paused||document.hidden||document.body.dataset.view!=='about')return clearSky();
-            if(now-lastDraw>=32){
+            if(now-lastDraw>=15){
                 lastDraw=now;
                 air.clearRect(0,0,innerWidth,innerHeight);
                 cloud=cloud.filter(s=>now<s.born+s.life);
                 for(const s of cloud){
                     const t=(now-s.born)/1000,p=t*1000/s.life;
-                    const f=1-Math.exp(-t*1.18);
-                    const x=s.x+(s.tx-s.x)*f+Math.sin(t*1.4+s.phase)*12*f;
-                    const y=s.y+(s.ty-s.y)*f+Math.sin(t+s.phase)*9*f-t*2;
-                    air.globalAlpha=Math.min(1,t*4)*(1-p*p)*(.31+.15*Math.sin(t*2.6+s.phase));
+                    const f=.64*t*Math.exp(-t*.95), drift=1-(1+t*1.12)*Math.exp(-t*1.12);
+                    const wind=t*.7+s.phase;
+                    const x=s.x+s.vx*f/.64+(s.wx+24*Math.sin(wind)+7*t)*drift;
+                    const y=s.y+s.vy*f/.64+(s.wy+17*Math.cos(wind*.87)-4*t)*drift;
+                    air.globalAlpha=Math.min(1,t*3.2)*(1-p*p*(3-2*p))*(.4+.1*Math.sin(t*1.8+s.phase));
                     air.fillStyle=s.color;
                     if(s.star){
                         const r=s.size*(.85+.2*Math.cos(t*3+s.phase));
@@ -1037,16 +1038,17 @@
             canvas.width=w*scale;canvas.height=h*scale;ctx.setTransform(scale,0,0,scale,0,0);
             lines[index].classList.add('fading');
             const start=performance.now();
-            let launched=false;
+            let launched=false,previous=0;
+            const samples=new Map();
             const stride=Math.max(1,Math.ceil(particles.length/Math.min(175,innerWidth*.23)));
             function animate(now){
-                const p=Math.min(1,(now-start)/1350);
+                const p=Math.min(1,(now-start)/1430);
                 ctx.clearRect(0,0,w,h);
                 const launch=air&&!launched&&p>=.32;
                 const bounds=launch?canvas.getBoundingClientRect():null;
                 let n=0;
                 for(const [x,y,vx,vy,k,star,color] of particles){
-                    const u=Math.max(0,(p-.12*k)/(1-.12*k)),d=u**1.35;
+                    const u=Math.max(0,(p-.17*k)/(1-.17*k)),d=u**1.35;
                     const a=x/w-.5,b=y/h-.52, arc=Math.sin(Math.PI*u);
                     const dx=vx-32,dy=vy+28,scale=Math.min(1,w/440,h/300);
                     let sx=dx*.52*d,sy=dy*.52*d;
@@ -1063,13 +1065,22 @@
                         default: sx+=dx*.64*d+135*a*d;sy+=dy*.64*d+150*b*d-20*d;
                     }
                     const X=x+sx*scale,Y=y+sy*scale;
-                    if(launch&&n++%stride===0){
-                        cloud.push({x:bounds.left+X,y:bounds.top+Y,tx:Math.random()*innerWidth,
-                            ty:Math.random()*(innerHeight+30),born:now,life:8200+k*4200,color,
+                    if(!launched&&n++%stride===0){
+                        const prev=samples.get(n);
+                        if(!launch)samples.set(n,[X,Y]);
+                        else{
+                        const dt=Math.max(8,now-previous)/1000;
+                        const vx=prev?(X-prev[0])/dt:0,vy=prev?(Y-prev[1])/dt:0;
+                        const angle=Math.atan2(vy,vx)+(k-.5)*1.7;
+                        const reach=.5+.5*Math.random();
+                        cloud.push({x:bounds.left+X,y:bounds.top+Y,vx,vy,
+                            wx:(.04+.92*Math.random())*innerWidth-bounds.left-X+Math.cos(angle)*24*reach,
+                            wy:(.03+.98*Math.random())*innerHeight-bounds.top-Y+Math.sin(angle)*20*reach,born:now,life:8200+k*4200,color,
                             phase:Math.random()*6.28,star:star||k>.88,size:1.15*(star||k>.88?3+Math.random()*3:1+k)});
                     }
+                    }
                     ctx.fillStyle=color;
-                    ctx.globalAlpha=Math.min(1,p*13)*(1-u*u)*(.55+.45*Math.sin(11*u+k*6)**2);
+                    ctx.globalAlpha=Math.min(1,p*13)*(1-u*u)*(.71+.29*Math.sin(5*u+k*6)**2);
                     const r=1.15*(star?(2+4*Math.sin(Math.PI*u))*(.65+k*.5):.72+k*.85);
                     if(star){
                         ctx.beginPath();ctx.moveTo(X,Y-r);
@@ -1077,6 +1088,7 @@
                         ctx.quadraticCurveTo(X,Y,X-r*.78,Y);ctx.quadraticCurveTo(X,Y,X,Y-r);ctx.fill();
                     }else ctx.fillRect(X,Y,r,r);
                 }
+                previous=now;
                 if(launch){launched=true;if(!flight&&cloud.length)flight=requestAnimationFrame(floatStars)}
                 if(p<1)frame=requestAnimationFrame(animate);
                 else{index=(index+1)%lines.length;show()}
