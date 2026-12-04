@@ -13,29 +13,36 @@
     <link rel="stylesheet" href="portfolio.css?v=20261026-shared">
     <link rel="stylesheet" href="site-header.css?v=20261026-shared">
     <style>
-        #about .personal-credo { text-align:center; padding:clamp(8px,2vw,28px) 0 clamp(30px,4vw,54px); }
-        #about .orbit { display:block; width:min(360px,84%); margin:auto; overflow:visible; }
-        #about .spark { transform:translate(180px,14px); }
-        #about .motto { margin:-.12em 0 0; font:600 clamp(36px,6.2vw,76px)/1.04 "Cormorant Garamond",Georgia,serif; letter-spacing:-.04em; text-wrap:balance; color:var(--heading); }
-        #about .motto span { font-style:italic; color:var(--green); }
-        #about .purpose { margin:22px auto 0; max-width:61ch; text-wrap:balance; font:400 clamp(15px,1.6vw,18px)/1.6 "IBM Plex Sans",sans-serif; color:var(--text); }
+        #about .personal-credo { text-align:center; padding:4px 0 clamp(34px,5vw,64px); }
+        #about .sky { display:block; width:min(590px,100%); margin:0 auto 16px; overflow:visible; }
+        #about .motto { margin:0; font:600 clamp(36px,5.15vw,67px)/1.08 "Cormorant Garamond",Georgia,serif; letter-spacing:-.035em; text-wrap:balance; color:var(--heading); }
+        #about .motto em { display:block; font:inherit; font-style:italic; color:var(--green); }
+        #about .purpose { margin:24px auto 0; max-width:45ch; text-wrap:balance; font:400 clamp(15px,1.55vw,18px)/1.55 "Lora",Georgia,serif; color:var(--text); }
+        #about .t0 { --start:160; --period:11s; }
+        #about .t1 { --start:680; --period:15s; }
+        #about .trail { stroke-dashoffset:var(--start); }
+        #about .planet { stroke-dashoffset:calc(var(--start) - 82); }
+        @keyframes orbit-flow { to { stroke-dashoffset:calc(var(--start) - 1000); } }
+        @keyframes planet-flow { to { stroke-dashoffset:calc(var(--start) - 1082); } }
+        @keyframes glint { 0%,100% {opacity:.5;transform:scale(.68)} 48% {opacity:1;transform:scale(1.12) rotate(18deg)} }
+        @keyframes unveil { from {opacity:0;transform:translateY(10px)} }
+        @keyframes trace-sky { from {clip-path:inset(0 50%)} to {clip-path:inset(0)} }
+        @media (prefers-reduced-motion:no-preference) {
+            body[data-motion="on"] #about .sky { animation:trace-sky 1.55s ease-out; }
+            body[data-motion="on"] #about .trail { animation:orbit-flow var(--period) linear infinite; }
+            body[data-motion="on"] #about .planet { animation:planet-flow var(--period) linear infinite; }
+            body[data-motion="on"] #about .twinkle { animation:glint 4.8s var(--delay) ease-in-out infinite; }
+            body[data-motion="on"] #about .motto { animation:unveil .9s ease-out backwards; }
+            body[data-motion="on"] #about .motto em { animation:unveil .95s .35s ease-out backwards; }
+            body[data-motion="on"] #about .purpose { animation:unveil 1s .75s ease-out backwards; }
+        }
         #about .about-hero { display:block; border-top:1px solid #d6ddce; padding-top:32px; }
         #about .about-copy { max-width:760px; margin:auto; }
         #about #about-title { font-size:clamp(34px,4vw,48px); margin-bottom:14px; }
         @media (max-width:560px) {
-            #about .motto span { display:block; }
-            #about .motto { font-size:clamp(30px,9.7vw,48px); }
-        }
-        @keyframes idea-arc { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
-        @keyframes idea-star { from {transform:translate(6px,52px) rotate(-135deg) scale(.3)} 50% {transform:translate(93px,23.5px) rotate(-55deg)} to {transform:translate(180px,14px)} }
-        @keyframes idea-rise { from {opacity:.12; transform:translateY(12px)} to {opacity:1; transform:none} }
-        @keyframes idea-glow { 50% {opacity:.64; scale:.98} }
-        @media (prefers-reduced-motion:no-preference) {
-            body[data-motion="on"] #idea-path { stroke-dasharray:1; animation:idea-arc 1.6s ease-in-out both; }
-            body[data-motion="on"] #about .spark { transform-origin:0 0; animation:idea-star .8s ease-out both; }
-            body[data-motion="on"] #about .orbit { animation:idea-glow 4s 2s ease-in-out infinite; }
-            body[data-motion="on"] #about .motto { animation:idea-rise .85s .14s ease-out backwards; }
-            body[data-motion="on"] #about .purpose { animation:idea-rise .9s .55s ease-out backwards; }
+            #about .motto { font-size:clamp(28px,8.85vw,42px); }
+            #about .sky { margin:12px auto 18px; }
+            #about .purpose { margin-top:18px; }
         }
     </style>
 </head>
@@ -95,14 +102,38 @@
 
                 <section id="about" class="about-view" aria-labelledby="about-title">
                     <div class="personal-credo">
-                        <svg class="orbit" viewBox="0 0 360 64" aria-hidden="true">
-                            <path id="idea-path" d="M6 52 Q180 -24 354 52" fill="none" stroke="#99ab84" stroke-width=".9" pathLength="1"/>
-                            <circle cx="72" cy="28.65" r="2" fill="#81936c"/>
-                            <circle cx="305" cy="33.6" r="2.5" fill="#bc9254"/>
-                            <path class="spark" fill="#a47a37" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12"/>
+                        <svg class="sky" viewBox="0 0 600 136" aria-hidden="true" fill="none">
+                            <defs>
+                                <radialGradient id="dawn"><stop stop-color="#edbe60" stop-opacity=".46"/><stop offset="1" stop-color="#edbe60" stop-opacity="0"/></radialGradient>
+                                <path id="nova" d="M0 -16 Q1 -2 12 0 Q1 2 0 16 Q-1 2 -12 0 Q-1 -2 0 -16" fill="currentColor"/>
+                            </defs>
+                            <circle cx="300" cy="68" r="66" fill="url(#dawn)"/>
+                            <g stroke="#8d9f7b" stroke-width=".85">
+                                <path d="M8 106 Q300 -46 592 106" opacity=".5" stroke-dasharray="2 5"/>
+                                <path d="M64 94 Q300 -24 536 94" opacity=".6"/>
+                                <circle cx="300" cy="68" r="52" stroke-dasharray="1 5"/>
+                                <circle cx="300" cy="68" r="36" opacity=".5"/>
+                            </g>
+                            <g transform="rotate(-10 300 68)" stroke="#607c57">
+                                <ellipse cx="300" cy="68" rx="169" ry="30" stroke-width=".8" opacity=".6"/>
+                                <ellipse class="trail t0" cx="300" cy="68" rx="169" ry="30" pathLength="1000" stroke-dasharray="82 918" stroke-width="1.7" stroke-linecap="round"/>
+                                <ellipse class="planet t0" cx="300" cy="68" rx="169" ry="30" pathLength="1000" stroke-dasharray=".1 999.9" stroke-width="7" stroke-linecap="round"/>
+                            </g>
+                            <g transform="rotate(10 300 68)" stroke="#be9145">
+                                <ellipse cx="300" cy="68" rx="169" ry="30" stroke-width=".8" opacity=".6"/>
+                                <ellipse class="trail t1" cx="300" cy="68" rx="169" ry="30" pathLength="1000" stroke-dasharray="82 918" stroke-width="1.7" stroke-linecap="round"/>
+                                <ellipse class="planet t1" cx="300" cy="68" rx="169" ry="30" pathLength="1000" stroke-dasharray=".1 999.9" stroke-width="7" stroke-linecap="round"/>
+                            </g>
+                            <g transform="translate(38 64) scale(0.32)"><use href="#nova" class="twinkle" style="--delay:-0s;color:#ac7832"/></g>
+                            <g transform="translate(96 99) scale(0.45)"><use href="#nova" class="twinkle" style="--delay:-0.64s;color:#627c54"/></g>
+                            <g transform="translate(185 18) scale(0.35)"><use href="#nova" class="twinkle" style="--delay:-1.28s;color:#ac7832"/></g>
+                            <g transform="translate(403 19) scale(0.28)"><use href="#nova" class="twinkle" style="--delay:-1.92s;color:#627c54"/></g>
+                            <g transform="translate(507 73) scale(0.5)"><use href="#nova" class="twinkle" style="--delay:-2.56s;color:#ac7832"/></g>
+                            <g transform="translate(555 51) scale(0.32)"><use href="#nova" class="twinkle" style="--delay:-3.2s;color:#627c54"/></g>
+                            <g transform="translate(300 68) scale(1.48)"><use href="#nova" class="twinkle" style="--delay:-3.84s;color:#ac7832"/></g>
                         </svg>
-                        <p class="motto">I want my ideas to <br><span>travel further</span> than my name.</p>
-                        <p class="purpose">To understand how intelligence learns, evolves, and improves itself, and to contribute something that would not have existed without my work.</p>
+                        <p class="motto">May the ideas I set in motion <em>travel far beyond me.</em></p>
+                        <p class="purpose">May what I discover become the beginning of someone else’s discovery.</p>
                     </div>
                     <div class="about-hero">
                         <div class="about-copy">
