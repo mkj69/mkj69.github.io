@@ -993,11 +993,26 @@
             lines[index].classList.add('fading');
             const start=performance.now();
             function animate(now){
-                const p=Math.min(1,(now-start)/1600);
+                const p=Math.min(1,(now-start)/1350);
                 ctx.clearRect(0,0,w,h);
                 for(const [x,y,vx,vy,k,star,color] of particles){
                     const u=Math.max(0,(p-.12*k)/(1-.12*k)),d=u**1.35;
-                    const X=x+vx*d,Y=y+vy*d-16*d*d;
+                    const a=x/w-.5,b=y/h-.52, arc=Math.sin(Math.PI*u);
+                    const dx=vx-32,dy=vy+28,scale=Math.min(1,w/440,h/300);
+                    let sx=dx*.52*d,sy=dy*.52*d;
+                    switch(index){
+                        case 0: sx+=24*arc*Math.sin(k*6.28+u*2);sy-=95*d;break; // rising embers
+                        case 1: sx+=Math.tanh(a*12)*106*d;sy-=40*arc;break; // parting curtain
+                        case 2: sx+=56*d;sy+=52*arc*Math.sin(a*9-u*4);break; // ripple
+                        case 3: sx+=80*arc*Math.cos(k*6.28+u*4);sy+=52*arc*Math.sin(k*6.28+u*4)-70*d;break;
+                        case 4: sx+=(95+65*k)*d;sy-=60*d+28*arc;break; // tailwind
+                        case 5: sx+=100*a*d;sy+=(k-.5)*180*d;break;
+                        case 6: sx+=(-165*b-94*a)*d;sy+=(148*a-90*b)*d;break; // rotating cloud
+                        case 7: sx+=38*arc*Math.cos(a*7);sy-=115*d+42*arc*Math.cos(a*9);break;
+                        case 8: sx+=40*Math.sin(k*7+u*4)*arc;sy+=(60+76*k)*d;break; // falling stars
+                        default: sx+=dx*.64*d+135*a*d;sy+=dy*.64*d+150*b*d-20*d;
+                    }
+                    const X=x+sx*scale,Y=y+sy*scale;
                     ctx.fillStyle=color;
                     ctx.globalAlpha=Math.min(1,p*13)*(1-u*u)*(.55+.45*Math.sin(11*u+k*6)**2);
                     const r=star?(2+4*Math.sin(Math.PI*u))*(.65+k*.5):.72+k*.85;
@@ -1025,7 +1040,7 @@
             all.textContent=expanded?'One at a time':'Read all';
             all.setAttribute('aria-expanded',String(expanded));
             if(!paused&&!expanded&&motion()&&visible&&!document.hidden&&document.body.dataset.view==='about'){
-                timer=setTimeout(scatter,index%5===4?6000:4200);
+                timer=setTimeout(scatter,index%5===4?5200:3550);
             }
         }
         pause.onclick=()=>{paused=!paused;show()};
