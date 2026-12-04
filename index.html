@@ -42,6 +42,21 @@
             body[data-motion="on"] .cycling:not(.still) .current .word { display:inline-block; animation:emerge 1s cubic-bezier(.2,.65,.25,1) var(--wait) backwards; }
         }
         #about .still .verses p, body[data-motion="off"] #about .verses p {transition:none}
+        #about .cycling {
+            margin:0 calc(50% - 50vw); padding:0 max(24px,calc(50vw - 500px));
+            min-height:clamp(460px,68svh,740px); display:flex; flex-direction:column; justify-content:center;
+            background:radial-gradient(ellipse at 48% 37%,#15343a 0%,#071d25 51%,#041319 100%);
+            overflow:hidden;
+        }
+        #about .cycling .dust { mask-image:linear-gradient(transparent 0%,#000 8%,#000 23%,#0004 37%,#0004 65%,#000 78%,#000 87%,#0003 97%); }
+        #about .cycling .verses { width:100%; margin:0 auto; }
+        #about .cycling .verses h3 { color:#f1d59c; letter-spacing:.31em; margin:0 0 26px; }
+        #about .cycling .verses p { color:#fff9e9; font-size:clamp(32px,5vw,69px); text-shadow:0 2px 22px #021318; }
+        #about .cycling .verses em {color:#f4d096}
+        #about .cycling .verse-nav {position:absolute; bottom:12px; left:0; right:0; margin:0}
+        #about .cycling button {color:#faf6de; text-shadow:0 1px 5px #031319}
+        #about .cycling + .about-hero {padding-top:48px}
+        @media(max-width:600px){ #about .cycling{min-height:clamp(420px,61svh,570px)} }
     </style>
 </head>
 <body id="top" class="portfolio-page" data-view="about">
@@ -964,7 +979,7 @@
         let index = 0, paused = false, expanded = false, timer, frame, elapsed = 0, last = 0;
         const canvas = root.querySelector('canvas'), ctx = canvas.getContext('2d');
         let w=0,h=0,px=-999,py=-999,visible=true;
-        const stars = Array.from({length:720},()=>[Math.random(),Math.random(),Math.random(),Math.random()*6.28]);
+        const stars = Array.from({length:1300},()=>[Math.random(),Math.random(),Math.random(),Math.random()*6.28]);
         for (const line of lines) {
             let i=0;
             const walker=document.createTreeWalker(line,NodeFilter.SHOW_TEXT), nodes=[];
@@ -977,20 +992,57 @@
                 return span;
             }));
         }
+        let epoch=0;
         function draw() {
+            if(!w||!h)return;
+            const t=elapsed/1000, age=(elapsed-epoch)/1000;
+            const drift=motion()?Math.exp(-age*1.45):0;
+            const pulse=motion()?Math.exp(-Math.pow((age-.55)/.48,2)):0;
+            const q=index<5?1:-1, tau=Math.PI*2;
             ctx.clearRect(0,0,w,h);
-            const t=elapsed/1000;
-            if(!w || !h) return;
-            for (const [u,v,z,a] of stars.slice(0,Math.min(720,Math.round(w*.85)))) {
-                let x=(u*w+t*(2+z*3))%w;
-                const f=x/w, band=Math.sin(f*5.4+t*.18+z*.48);
-                let y=h*(.4+.26*band+(v-.5)*(.14+.54*z)) + Math.sin(a+t*.45)*7;
-                const d=Math.hypot(x-px,y-py)||1, repel=Math.max(0,1-d/95)**2*32;
-                x+=(x-px)/d*repel; y+=(y-py)/d*repel;
-                ctx.globalAlpha=Math.sin(Math.PI*f)*(.34+.22*Math.sin(t*.68+a))*(.4+z*.6)*(Math.abs(y/h-.43)<.2?.48:1);
-                ctx.fillStyle=a>3.4?'#a1712d':'#496247';
-                ctx.beginPath();ctx.arc(x,y,.35+z*z*1.05,0,Math.PI*2);ctx.fill();
+            ctx.globalCompositeOperation='lighter';
+            const bloom=(x,y,r,color)=>{
+                const g=ctx.createRadialGradient(x,y,0,x,y,r);
+                g.addColorStop(0,color);g.addColorStop(1,'transparent');
+                ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+            };
+            ctx.globalAlpha=.58;
+            bloom(w*(.25+.18*Math.sin(t*.27)),h*.85,h*.55,'#116358');
+            bloom(w*(.7+.2*Math.cos(t*.25)),h*.1,h*.62,'#13384d');
+            ctx.globalAlpha=.18+pulse*.5;
+            bloom(w*.5,h*.5,h*.55,'#3c574a');
+            for(const [u,v,z,a] of stars){
+                const x=((u+t*.003*z)%1)*w,y=v*h;
+                ctx.globalAlpha=(.17+.14*Math.sin(a+t))*z;
+                ctx.fillStyle=a<3?'#ffd695':'#beffe9';
+                ctx.fillRect(x,y,1+z,1+z);
             }
+            const cols=Math.min(240,Math.ceil(w/4)), rows=w<600?32:44;
+            for(let edge=0;edge<2;edge++){
+                const side=edge?1:-1;
+                for(let j=0;j<rows;j++){
+                    const v=j/(rows-1), phase=t*.57*q+edge*3.1+index*.8;
+                    const gold=j%13===0;
+                    ctx.fillStyle=ctx.strokeStyle=gold?'#ffc373':edge?'#5cdcc2':'#7dbfd8';
+                    ctx.beginPath();
+                    for(let i=0;i<=cols;i++){
+                        const u=i/cols, angle=u*tau, bend=Math.abs(u-.5)*2;
+                        let x=u*w, y=h*(.5+side*(.346+.086*Math.sin(angle+phase+v*2.8)+.053*Math.sin(2*angle-phase*.7+v*3.9)+.105*(v-.5)-.124*bend*bend));
+                        const d=Math.hypot(x-px,y-py);
+                        if(d<130)y+=(y-py)*(1-d/130)*.8;
+                        x+=(u-.5)*w*drift*(.8+v);
+                        y+=side*h*(drift*(v-.32)*.38+pulse*.044);
+                        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+                        if((i+j)%2===0){
+                            const size=.6+1.15*Math.pow(Math.sin(angle*2+v*4+t*.7),6);
+                            ctx.globalAlpha=(gold?.78:.42)*(.6+.4*Math.sin(v*7+angle+t))+.13;
+                            ctx.fillRect(x,y,size,size);
+                        }
+                    }
+                    ctx.lineWidth=gold?.85:.6;ctx.globalAlpha=gold?.48:.18;ctx.stroke();
+                }
+            }
+            ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
         }
         new ResizeObserver(()=>{
             const scale=Math.min(2,devicePixelRatio);
@@ -1006,6 +1058,7 @@
         function show() {
             clearTimeout(timer);cancelAnimationFrame(frame);
             root.classList.toggle('cycling', !expanded);
+            if(!motion()) draw();
             root.classList.toggle('still', paused || expanded);
             canvas.hidden=expanded;
             lines.forEach((line,i)=>{line.classList.remove('fading');line.classList.toggle('current',i===index)});
@@ -1018,7 +1071,7 @@
                 frame=requestAnimationFrame(tick);
                 timer=setTimeout(()=>{
                     lines[index].classList.add('fading');
-                    timer=setTimeout(()=>{index=(index+1)%lines.length;show()},680);
+                    timer=setTimeout(()=>{index=(index+1)%lines.length;epoch=elapsed;show()},680);
                 },index%5===4?6600:4700);
             }
         }
