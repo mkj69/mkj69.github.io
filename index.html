@@ -12,6 +12,36 @@
     <link rel="stylesheet" href="site-motion.css?v=20261026-head-crop">
     <link rel="stylesheet" href="portfolio.css?v=20261026-shared">
     <link rel="stylesheet" href="site-header.css?v=20261026-shared">
+    <style>
+        #about .personal-credo {
+            margin: clamp(28px, 4vw, 48px) auto 0;
+            text-align: center;
+            text-wrap: balance;
+        }
+        #about .personal-credo::before {
+            content: "✦";
+            display: block;
+            margin: 0 auto 14px;
+            width: 148px;
+            color: var(--green);
+            font: 16px/1 Georgia, serif;
+            background: linear-gradient(#a8b59e,#a8b59e) left center / 40% 1px no-repeat,
+                        linear-gradient(#a8b59e,#a8b59e) right center / 40% 1px no-repeat;
+        }
+        #about .personal-credo .motto {
+            margin: 0;
+            color: var(--heading);
+            font: italic 600 clamp(29px, 3.7vw, 43px)/1.12 "Cormorant Garamond", Georgia, serif;
+            letter-spacing: -.02em;
+        }
+        #about .personal-credo .motto span { color: var(--green); }
+        #about .personal-credo .purpose {
+            max-width: 65ch;
+            margin: 13px auto 0;
+            color: var(--text);
+            font: 400 clamp(15px, 1.5vw, 17px)/1.6 "IBM Plex Sans", sans-serif;
+        }
+    </style>
 </head>
 <body id="top" class="portfolio-page" data-view="about">
     <div class="background-charms" aria-hidden="true">
@@ -90,6 +120,10 @@
                                 </picture>
                             </a>
                         </div>
+                    </div>
+                    <div class="personal-credo">
+                        <p class="motto">I want my ideas to <span>travel further</span> than my name.</p>
+                        <p class="purpose">To understand how intelligence learns, evolves, and improves itself, and to contribute something that would not have existed without my work.</p>
                     </div>
                     <div class="about-notes">
                         <article class="about-note">
