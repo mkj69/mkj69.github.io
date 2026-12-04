@@ -14,9 +14,66 @@
     <link rel="stylesheet" href="toys.css?v=20261119">
     <link rel="stylesheet" href="../site-motion.css?v=20261026-head-crop">
     <link rel="stylesheet" href="../site-header.css?v=20261026-shared">
+    <style>
+        .toys-page {
+            --page:#fafbf7; --heading:#2c352d; --text:#586057; --muted:#747c70;
+            --green:#526b45; --blue:#526b45; --purple:#526b45;
+            background:radial-gradient(ellipse at 96% 8%, #edf1e6 0, transparent 36rem),#fafbf7;
+            font-family:"IBM Plex Sans",sans-serif;
+        }
+        .toys-page::before,.toys-page::after { animation:none; }
+        .toys-page::after { opacity:.08; }
+        .toys-page .background-charms { opacity:.55; }
+        .toys-page .toys-eyebrow,.toys-page .toy-kicker { color:#526b45; }
+        .toys-page .toys-intro h1,.toys-page .toys-lead { text-wrap:balance; }
+        .toys-page .toy-card { scroll-margin-top:110px; }
+        .toys-page .toy-primary { min-height:44px; box-sizing:border-box; }
+        @media(max-width:680px) {
+            .toys-page .toy-card { scroll-margin-top:210px; }
+            .toys-page .toys-intro h1 { font-size:clamp(35px,9.3vw,52px); }
+        }
+        .project-index { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:10px; }
+        .project-index a { display:inline-flex; align-items:center; min-height:44px; color:#405936; font-size:15px; text-decoration:underline; text-underline-offset:5px; text-decoration-color:#97ac90; }
+        .toys-page .toys-collection {margin-top:20px}
+        .toys-page .toy-card:target {border-color:#849d79}
+    </style>
 </head>
 <body id="top" class="toys-page">
     <a class="toys-skip" href="#collection">Skip to projects</a>
+    <canvas id="mint-sky" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+    <div class="background-charms" aria-hidden="true">
+        <span class="charm charm-star">✦</span>
+        <span class="charm charm-spark">✧</span>
+        <span class="charm charm-dot"></span>
+        <span class="charm charm-flower">✣</span>
+        <svg class="doodle doodle-smile" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="23"/>
+            <circle cx="24" cy="27" r="2.2" class="doodle-fill"/>
+            <circle cx="40" cy="27" r="2.2" class="doodle-fill"/>
+            <path d="M21 38c3.2 5 7 7 11 7s7.8-2 11-7"/>
+            <path d="M13 17c2-3 4-5 7-7M45 10c3 2 5 4 7 7" class="doodle-accent"/>
+        </svg>
+        <svg class="doodle doodle-sun" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="11"/>
+            <path d="M32 5v10M32 49v10M5 32h10M49 32h10M13 13l7 7M44 44l7 7M51 13l-7 7M20 44l-7 7"/>
+            <path d="M27 34c3 2.5 7 2.5 10 0" class="doodle-accent"/>
+        </svg>
+        <svg class="doodle doodle-sunflower" viewBox="0 0 72 84" aria-hidden="true">
+            <g class="sunflower-head">
+                <ellipse cx="36" cy="13" rx="6" ry="11"/>
+                <ellipse cx="36" cy="43" rx="6" ry="11"/>
+                <ellipse cx="21" cy="28" rx="11" ry="6"/>
+                <ellipse cx="51" cy="28" rx="11" ry="6"/>
+                <ellipse cx="25" cy="17" rx="6" ry="10" transform="rotate(-45 25 17)"/>
+                <ellipse cx="47" cy="17" rx="6" ry="10" transform="rotate(45 47 17)"/>
+                <ellipse cx="25" cy="39" rx="6" ry="10" transform="rotate(45 25 39)"/>
+                <ellipse cx="47" cy="39" rx="6" ry="10" transform="rotate(-45 47 39)"/>
+                <circle cx="36" cy="28" r="10" class="doodle-fill"/>
+            </g>
+            <path d="M36 47v32"/>
+            <path d="M36 61c-10-8-16-5-17 3 8 3 13 1 17-3ZM36 68c9-8 15-5 16 3-7 3-12 1-16-3Z" class="doodle-leaf"/>
+        </svg>
+    </div>
     <div class="toys-shell">
         <header class="site-header">
             <nav class="quick-nav" aria-label="Main navigation">
@@ -38,7 +95,7 @@
                 <p class="toys-eyebrow"><span aria-hidden="true">✳</span> A growing collection</p>
                 <h1>Toys <span class="toys-amp">&amp;</span> Experiments</h1>
                 <p class="toys-lead">Small tools, playful ideas, and things built out of curiosity.</p>
-                <p class="toys-intro-note">A home for the projects I make along the way. Each one has its own space to explore.</p>
+                <nav class="project-index" aria-label="Jump to project"><a href="#opulse">Opulse</a><a href="#ml-talks">ML Talks</a><a href="#paperdesk">PaperDesk</a></nav>
             </div>
 
             <section class="toys-collection" aria-label="Projects">
@@ -46,7 +103,7 @@
                 <article id="opulse" class="toy-card" aria-labelledby="opulse-title">
                     <div class="toy-copy">
                         <p class="toy-kicker"><span class="toy-number">01</span> A playground for reasoning</p>
-                        <h2 id="opulse-title"><a href="https://mkj69.github.io/opulse/">Opulse <span aria-hidden="true">↗</span></a></h2>
+                        <h2 id="opulse-title"><a href="https://mkj69.github.io/opulse/">Opulse <span aria-hidden="true">↗︎</span></a></h2>
                         <p class="toy-tagline">Finite atoms, endless concepts.</p>
                         <p class="toy-description">A playground for growing new operators from simple atoms. Rules compose into new concepts, and every answer comes with a derivation that can be checked step by step.</p>
                         <ul class="toy-tags" aria-label="Project features">
@@ -55,9 +112,9 @@
                             <li>Open source</li>
                         </ul>
                         <div class="toy-links" aria-label="Opulse links">
-                            <a class="toy-primary" href="https://mkj69.github.io/opulse/">Explore Opulse <span aria-hidden="true">↗</span></a>
-                            <a href="https://mkj69.github.io/opulse/guide/playground/">Playground <span aria-hidden="true">↗</span></a>
-                            <a href="https://github.com/mkj69/opulse">GitHub <span aria-hidden="true">↗</span></a>
+                            <a class="toy-primary" href="https://mkj69.github.io/opulse/">Explore Opulse <span aria-hidden="true">↗︎</span></a>
+                            <a href="https://mkj69.github.io/opulse/guide/playground/">Playground <span aria-hidden="true">↗︎</span></a>
+                            <a href="https://github.com/mkj69/opulse">GitHub <span aria-hidden="true">↗︎</span></a>
                         </div>
                     </div>
                     <div class="toy-visual" aria-label="Opulse connects simple atoms, composed operators, and checked derivations">
@@ -75,7 +132,7 @@
                 <article id="ml-talks" class="toy-card" aria-labelledby="ml-talks-title">
                     <div class="toy-copy">
                         <p class="toy-kicker"><span class="toy-number">02</span> A video shelf for AI conferences</p>
-                        <h2 id="ml-talks-title"><a href="https://mkj69.github.io/ml-talks/">ML Talks <span aria-hidden="true">↗</span></a></h2>
+                        <h2 id="ml-talks-title"><a href="https://mkj69.github.io/ml-talks/">ML Talks <span aria-hidden="true">↗︎</span></a></h2>
                         <p class="toy-tagline">Every conference talk, one feed.</p>
                         <p class="toy-description">A YouTube-style index of talk videos from NeurIPS, ICML, ICLR, CVPR, ICCV, ECCV, ACL, EMNLP and NAACL. Search by title, author or topic, filter by venue and year, and watch on your phone. About 68,000 talks, refreshed every week from the official conference sites.</p>
                         <ul class="toy-tags" aria-label="Project features">
@@ -84,8 +141,8 @@
                             <li>Open source</li>
                         </ul>
                         <div class="toy-links" aria-label="ML Talks links">
-                            <a class="toy-primary" href="https://mkj69.github.io/ml-talks/">Browse talks <span aria-hidden="true">↗</span></a>
-                            <a href="https://github.com/mkj69/ml-talks">GitHub <span aria-hidden="true">↗</span></a>
+                            <a class="toy-primary" href="https://mkj69.github.io/ml-talks/">Browse talks <span aria-hidden="true">↗︎</span></a>
+                            <a href="https://github.com/mkj69/ml-talks">GitHub <span aria-hidden="true">↗︎</span></a>
                         </div>
                     </div>
                     <div class="toy-visual" aria-label="ML Talks gathers conference sites into one searchable feed you can watch anywhere">
@@ -102,7 +159,7 @@
                 <article id="paperdesk" class="toy-card" aria-labelledby="paperdesk-title">
                     <div class="toy-copy">
                         <p class="toy-kicker"><span class="toy-number">03</span> A desk for reading papers</p>
-                        <h2 id="paperdesk-title"><a href="https://github.com/mkj69/paperdesk">PaperDesk <span aria-hidden="true">↗</span></a></h2>
+                        <h2 id="paperdesk-title"><a href="https://github.com/mkj69/paperdesk">PaperDesk <span aria-hidden="true">↗︎</span></a></h2>
                         <p class="toy-tagline">Read, ask, annotate, and keep every note.</p>
                         <p class="toy-description">A local reading desk for arXiv papers, PDFs and blog posts, with nothing to download. Select a sentence to translate it, or ask the Claude Code or Codex already on your machine about the paper. Highlights, Markdown notes and a vocabulary list live in project folders, and they sync to GitHub with a read-only web version.</p>
                         <ul class="toy-tags" aria-label="Project features">
@@ -113,8 +170,8 @@
                             <li>Open source</li>
                         </ul>
                         <div class="toy-links" aria-label="PaperDesk links">
-                            <a class="toy-primary" href="https://github.com/mkj69/paperdesk">View on GitHub <span aria-hidden="true">↗</span></a>
-                            <a href="https://github.com/mkj69/paperdesk#readme">Read the README <span aria-hidden="true">↗</span></a>
+                            <a class="toy-primary" href="https://github.com/mkj69/paperdesk">View on GitHub <span aria-hidden="true">↗︎</span></a>
+                            <a href="https://github.com/mkj69/paperdesk#readme">Read the README <span aria-hidden="true">↗︎</span></a>
                         </div>
                     </div>
                     <div class="toy-visual toy-visual-shot">
@@ -129,10 +186,58 @@
 
         <footer class="site-footer">
             <span>Toys &amp; Experiments · Kaijing Ma</span>
-            <span class="footer-links"><a href="../#about">Back to home <span aria-hidden="true">↗</span></a></span>
+            <span class="footer-links"><a href="../#about">Back to home <span aria-hidden="true">↗︎</span></a></span>
         </footer>
     </div>
     <script src="../site-motion.js?v=20261026-head-crop" defer></script>
     <script src="../portfolio.js?v=20261026-shared" defer></script>
+    <script>
+    (() => {
+        const sky=document.getElementById('mint-sky'), c=sky.getContext('2d');
+        if(!c)return;
+        function paint(){
+            const w=sky.clientWidth,h=sky.clientHeight,dpr=Math.min(2,devicePixelRatio);
+            sky.width=w*dpr;sky.height=h*dpr;c.scale(dpr,dpr);
+            let seed=22522;
+            const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+            const normal=()=>Math.sqrt(-2*Math.log(1-rand()))*Math.cos(6.283*rand());
+            const band=u=>h*(.71-.53*u+.045*Math.sin(6*u));
+            const width=u=>h*(.065+.048*Math.sin(9*u)**2);
+            const glow=(x,y,r,col,a)=>{
+                const g=c.createRadialGradient(x,y,0,x,y,r);
+                g.addColorStop(0,col);g.addColorStop(1,col+'00');
+                c.globalAlpha=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+            };
+            for(let i=0;i<260;i++){
+                const u=rand()*1.2-.1,v=normal()*.64;
+                glow(w*u,band(u)+v*width(u),width(u)*(.24+rand()*1.45),
+                    v<-.44?'#9dabc9':v>.53?'#9dbf79':'#62b69d',(.027+.049*Math.abs(u-.5))*Math.min(1,w/620));
+            }
+            for(let i=0;i<100;i++){
+                const u=rand();
+                glow(w*u,band(u)+width(u)*(.16*normal()+.2*Math.sin(15*u)),width(u)*.52,'#fffef1',.14);
+            }
+            const count=Math.min(8500,Math.round(w*h/145));
+            for(let i=0;i<count;i++){
+                const u=rand(),x=u*w,y=i%5?band(u)+normal()*width(u)*.62:rand()*h;
+                const r=.22+Math.pow(rand(),5)*.97;
+                c.fillStyle=i%3?'#fffef2':(i%2?'#427b6d':'#7578a7');
+                c.globalAlpha=(.12+.55*rand())*(.4+Math.abs(u-.5)*1.2);
+                c.beginPath();c.arc(x,y,r,0,6.29);c.fill();
+            }
+            for(let i=0;i<Math.max(8,w/72);i++){
+                const u=rand(),x=u*w,y=band(u)+normal()*width(u)*.83,r=2+rand()*4;
+                glow(x,y,r*3,'#ffffff',.84);
+                c.fillStyle=i%4?'#fffef5':'#579a8b';c.globalAlpha=i%4?.97:.52;
+                c.beginPath();c.moveTo(x,y-r);
+                for(const [a,b] of [[.72,0],[0,1],[-.72,0],[0,-1]])c.quadraticCurveTo(x,y,x+a*r,y+b*r);
+                c.fill();
+            }
+        }
+        let timer;
+        paint();
+        window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paint,180)});
+    })();
+    </script>
 </body>
 </html>
