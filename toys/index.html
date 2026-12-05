@@ -37,6 +37,56 @@
         .toys-page .toys-collection {margin-top:20px}
         .toys-page .toy-card:target {border-color:#849d79}
     </style>
+<style>
+    html[data-sky="night"] .nav-indicator::after {background:#14243a;color:#a5dacf}
+    html[data-sky="night"] .site-header .quick-nav a:is(:hover,:focus-visible) {background:#28405b}
+    html[data-sky="night"] #about .about-hero {border-color:#37465a}
+    html[data-sky="night"] .toy-logo {background:#f1f5f0;border-radius:14px;padding:8px}
+    @keyframes sky-drift { from {transform:scale(1.12) translate(-3%,2%)} to {transform:scale(1.12) translate(3%,-2%)} }
+    @media(prefers-reduced-motion:no-preference){
+        body[data-motion="on"] #mint-sky { animation:sky-drift 56s ease-in-out infinite alternate; }
+    }
+    #sky-mode { order:3; flex:none; width:40px; height:40px; padding:0; border:1px solid #cbd8c6; border-radius:50%; background:#ffffff70; color:#465d43; font:21px Georgia,serif; cursor:pointer }
+    #sky-mode:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+    @media(max-width:560px){#sky-mode{position:absolute;bottom:7px;left:50%;transform:translateX(-50%)}}
+    html[data-sky="night"] { background:#0c1627; color-scheme:dark }
+    html[data-sky="night"] body { background:radial-gradient(ellipse at 80% 5%,#1b2c44,transparent 55rem),#0c1627;
+        --page:#0c1627;--heading:#f1f3fa;--text:#c7d4e5;--green:#a5dacf;--muted:#afbdd0;--portfolio-line:#35495f;--portfolio-surface:#14263bde;color:#c7d4e5 }
+    html[data-sky="night"] body :is(.site-header,.portfolio-search,.portfolio-search input,.portfolio-search button,.site-header button,.site-header kbd,.toy-card,.toy-visual,.toy-flow>*,.contact-panel-inner,.topic-chip,.featured-paper,.paper-links a,.writing-process-note,.search-result:hover) {background:#14243af5!important;border-color:#36485e!important}
+    html[data-sky="night"] body :is(.site-header,.toys-main,.page-table,.portfolio-search,.site-footer) :is(h1,h2,h3,h4,b,strong,p,span,small,li,td,div,time,button,input,kbd,em,a,summary):not(.writing-card-lead,.writing-card-lead *) {color:#cbd8e9!important;border-color:#36485e}
+    html[data-sky="night"] body :is(.site-header,.toys-main,.page-table,.portfolio-search,.site-footer) :is(a,a span,.cn-name,.about-eyebrow,.toy-kicker,.toys-eyebrow,button:hover):not(.writing-card-lead,.writing-card-lead *) {color:#a4e2cf!important}
+    html[data-sky="night"] body :is(.site-header,.toys-main,.page-table) :is(h1,h2,h3,.latin-name,.verses p,h2 a) {color:#f6f5ff!important}
+    html[data-sky="night"] body #about .verses em {color:#d2b6ff!important}
+    html[data-sky="night"] body #about .verses h3:nth-of-type(2) ~ p em {color:#a3caff!important}
+    html[data-sky="night"] body .toys-main .toy-links a.toy-primary {background:#206456;color:white!important}
+    html[data-sky="night"] .background-charms {filter:brightness(1.7)}
+    html[data-sky="night"] .verse-sky,html[data-sky="night"] .dust {filter:brightness(1.65)}
+    </style>
+    <script>
+    (() => {
+        let preference='auto';
+        try { preference=localStorage.getItem('kaijing-sky')||'auto'; } catch {}
+        const html=document.documentElement;
+        function apply(){
+            const hour=new Date().getHours();
+            const night=preference==='auto'?(hour>=19||hour<7):preference==='night';
+            if(html.dataset.sky!==(night?'night':'day'))html.dataset.sky=night?'night':'day';
+            const b=document.getElementById('sky-mode');
+            if(b){
+                b.textContent=preference==='auto'?'◐':night?'☾':'☀';
+                b.title='Theme: '+preference+' · Switch to '+next();
+                b.setAttribute('aria-label',b.title);
+            }
+        }
+        function next(){const h=new Date().getHours(),first=h>=19||h<7?'day':'night';return preference==='auto'?first:preference===first?(first==='day'?'night':'day'):'auto'}
+        apply();
+        document.addEventListener('DOMContentLoaded',()=>{
+            const b=document.getElementById('sky-mode');apply();
+            b.onclick=()=>{preference=next();try{localStorage.setItem('kaijing-sky',preference)}catch{}apply()};
+            setInterval(apply,60000);
+        });
+    })();
+    </script>
 </head>
 <body id="top" class="toys-page">
     <a class="toys-skip" href="#collection">Skip to projects</a>
@@ -76,6 +126,7 @@
     </div>
     <div class="toys-shell">
         <header class="site-header">
+                <button id="sky-mode" type="button" aria-label="Theme">◐</button>
             <nav class="quick-nav" aria-label="Main navigation">
                 <a href="../#about">About</a>
                 <a href="../#education">Education</a>
@@ -196,6 +247,7 @@
         const sky=document.getElementById('mint-sky'), c=sky.getContext('2d');
         if(!c)return;
         function paint(){
+            const night=document.documentElement.dataset.sky==="night";
             const w=sky.clientWidth,h=sky.clientHeight,dpr=Math.min(2,devicePixelRatio);
             sky.width=w*dpr;sky.height=h*dpr;c.scale(dpr,dpr);
             let seed=22522;
@@ -211,23 +263,23 @@
             for(let i=0;i<260;i++){
                 const u=rand()*1.2-.1,v=normal()*.64;
                 glow(w*u,band(u)+v*width(u),width(u)*(.24+rand()*1.45),
-                    v<-.5?'#aa91eb':v<-.12?'#70bfeb':v>.6?'#a2dca6':u<.35?'#53cebc':'#48c69f',(.031+.064*Math.abs(u-.5))*Math.min(1,w/590));
+                    night?(v<-.3?'#7254bb':v>.25?'#177b81':'#4558a3'):v<-.5?'#aa91eb':v<-.12?'#70bfeb':v>.6?'#a2dca6':u<.35?'#53cebc':'#48c69f',(.031+.064*Math.abs(u-.5))*Math.min(1,w/590));
             }
             for(let i=0;i<100;i++){
                 const u=rand();
-                glow(w*u,band(u)+width(u)*(.16*normal()+.2*Math.sin(15*u)),width(u)*.52,'#fffdf6',.19);
+                glow(w*u,band(u)+width(u)*(.16*normal()+.2*Math.sin(15*u)),width(u)*.52,night?'#91aecb':'#fffdf6',night?.09:.19);
             }
             const count=Math.min(8500,Math.round(w*h/145));
             for(let i=0;i<count;i++){
                 const u=rand(),x=u*w,y=i%5?band(u)+normal()*width(u)*.62:rand()*h;
                 const r=.22+Math.pow(rand(),5)*.97;
-                c.fillStyle=i%3?'#fffef2':(i%2?'#2c897e':'#7763b6');
+                c.fillStyle=night?(i%3?'#e1eaff':'#bdaaff'):i%3?'#fffef2':(i%2?'#2c897e':'#7763b6');
                 c.globalAlpha=(.12+.55*rand())*(.4+Math.abs(u-.5)*1.2);
                 c.beginPath();c.arc(x,y,r,0,6.29);c.fill();
             }
             for(let i=0;i<Math.max(8,w/72);i++){
                 const u=rand(),x=u*w,y=band(u)+normal()*width(u)*.83,r=2+rand()*4;
-                glow(x,y,r*3,'#ffffff',.84);
+                glow(x,y,r*3,night?'#9ebcff':'#ffffff',night?.33:.84);
                 c.fillStyle=i%4?'#fffef5':'#428b98';c.globalAlpha=i%4?.97:.52;
                 c.beginPath();c.moveTo(x,y-r);
                 for(const [a,b] of [[.72,0],[0,1],[-.72,0],[0,-1]])c.quadraticCurveTo(x,y,x+a*r,y+b*r);
@@ -236,6 +288,7 @@
         }
         let timer;
         paint();
+        new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["data-sky"]});
         window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paint,180)});
     })();
     </script>
