@@ -42,6 +42,10 @@
     html[data-sky="night"] .site-header .quick-nav a:is(:hover,:focus-visible) {background:#28405b}
     html[data-sky="night"] #about .about-hero {border-color:#37465a}
     html[data-sky="night"] .toy-logo {background:#f1f5f0;border-radius:14px;padding:8px}
+    .night-moon,html[data-sky="night"] .day-sun {display:none}
+    html[data-sky="night"] .night-moon {display:inline;stroke:#c8dbff;stroke-width:1.9;fill:none}
+    html[data-sky="night"] .doodle-sun {opacity:.74;filter:drop-shadow(0 0 5px #b2cfff77)}
+    @media(max-width:560px){.background-charms .doodle-sun{top:max(26%,208px);right:4%}}
     @keyframes sky-drift { from {transform:scale(1.12) translate(-3%,2%)} to {transform:scale(1.12) translate(3%,-2%)} }
     @media(prefers-reduced-motion:no-preference){
         body[data-motion="on"] #mint-sky { animation:sky-drift 56s ease-in-out infinite alternate; }
@@ -104,9 +108,16 @@
             <path d="M13 17c2-3 4-5 7-7M45 10c3 2 5 4 7 7" class="doodle-accent"/>
         </svg>
         <svg class="doodle doodle-sun" viewBox="0 0 64 64" aria-hidden="true">
+            <g class="day-sun">
             <circle cx="32" cy="32" r="11"/>
             <path d="M32 5v10M32 49v10M5 32h10M49 32h10M13 13l7 7M44 44l7 7M51 13l-7 7M20 44l-7 7"/>
             <path d="M27 34c3 2.5 7 2.5 10 0" class="doodle-accent"/>
+        </g>
+            <g class="night-moon">
+                <path d="M37 9C19 9 8 26 14 42c6 16 30 19 40 2C32 50 20 24 37 9Z" fill="#c7dafa" fill-opacity=".23"/>
+                <path d="M47 12q0 8 7 8-7 0-7 8 0-8-7-8 7 0 7-8ZM54 31v6m-3-3h6"/>
+                <path d="M19 35q2 3 5 1"/>
+            </g>
         </svg>
         <svg class="doodle doodle-sunflower" viewBox="0 0 72 84" aria-hidden="true">
             <g class="sunflower-head">
